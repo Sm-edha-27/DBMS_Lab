@@ -77,15 +77,19 @@ SELECT * FROM participated;
 
 
 --Find the total number of people who owned a car that were involved in accidents in 2021
-select COUNT(driver_id)
-from participated p, accident a
-where p.report_no=a.report_no and a.accident_date like "2021%";
+SELECT COUNT(DISTINCT o.driver_id)
+FROM owns o
+JOIN participated p ON o.reg_no = p.reg_no
+JOIN accident a ON p.report_no = a.report_no
+WHERE YEAR(a.accident_date) = 2021;
 
 --Find the number of accident in which cars belonging to smith were involved
 select COUNT(distinct a.report_no) from accident a
 where exists 
-(select * from person p, participated ptd where p.driver_id=ptd.driver_id and 
-p.driver_name="Smith" and a.report_no=ptd.report_no);
+(select * from person p, participated ptd
+ where p.driver_id=ptd.driver_id 
+ and p.driver_name="Smith" 
+ and a.report_no=ptd.report_no);
 
 --Add a new accident to the database
 insert into accident values
@@ -97,11 +101,19 @@ insert into participated values
 select * from participated;
 
 --Delete the Mazda belonging to Smith
-delete from car
-where model="Mazda" and reg_no in
-(select car.reg_no from person p, owns o where p.driver_id=o.driver_id and 
-o.reg_no=car.reg_no and p.driver_name="Smith"); select * from car;
-
+DELETE FROM CAR
+WHERE model = 'Mazda'
+AND reg_no IN
+(
+    SELECT reg_no
+    FROM OWNS
+    WHERE driver_id IN
+    (
+        SELECT driver_id
+        FROM PERSON
+        WHERE driver_name = 'Smith'
+    )
+);
 --Update the damage amount for the car with reg_no of KA-09-MA-1234 in the accident with report_no 65738
 update participated set damage_amount=10000 where report_no=65738 and reg_no="KA-09-
 MA-1234";
@@ -114,7 +126,7 @@ from car c, participated p
 where c.reg_no=p.reg_no;
 select * from CarsInAccident;
 
---A trigger that prevents a driver from participating in more than 2 accidents in a given year.
+--A trigger that prevents a driver from participating in more than 3 accidents in a given year.
 DROP TRIGGER IF EXISTS PreventParticipation;
 
 DELIMITER //
@@ -139,15 +151,26 @@ BEGIN
     WHERE p.driver_id = NEW.driver_id
     AND YEAR(a.accident_date) = new_year;
 
-    IF accident_count >= 2 THEN
+    IF accident_count >= 3 THEN
         SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT =
-        'Driver has already participated in 2 accidents in this year';
+        'Driver has already participated in 3 accidents in this year';
     END IF;
 
 END;//
 
 DELIMITER ;
 --Testing:
-INSERT INTO participated
-VALUES ('D333', 'KA-20-AB-4223', 66666, 20000);
+INSERT INTO accident VALUES
+(77777, '2021-05-15', 'Bangalore');
+
+INSERT INTO participated VALUES
+('D333', 'KA-21-AC-5473', 65738, 10000);
+
+INSERT INTO participated VALUES
+('D333', 'KA-21-AC-5473', 66666, 15000);
+
+INSERT INTO participated VALUES
+('D333', 'KA-21-AC-5473', 77777, 20000);
+INSERT INTO participated VALUES
+('D333', 'KA-21-AC-5473', 43627, 25000);

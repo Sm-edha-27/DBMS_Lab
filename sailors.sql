@@ -59,12 +59,16 @@ from reserves
 where reserves.bid=103);
 
 --Find the names of the sailor who have not reserved a boat whose name contains the string  "storm". Order the name in the ascending order
-select s.sname
-from Sailors s
-where s.sid not in 
-(select s1.sid from Sailors s1, reserves r1 where r1.sid=s1.sid and s1.sname like "%storm%")
-and s.sname like "%storm%"
-order by s.sname ASC;
+SELECT s.sname
+FROM Sailors s
+WHERE s.sid NOT IN
+(
+    SELECT r.sid
+    FROM reserves r
+    JOIN Boat b ON r.bid = b.bid
+    WHERE b.bname LIKE '%storm%'
+)
+ORDER BY s.sname ASC;
 
 --Find the name of the sailors who have reserved all boats
 select sname from Sailors s where not exists
@@ -76,11 +80,13 @@ select sname, age
 from Sailors where age in (select max(age) from Sailors);
 
 --For each boat which was reserved by atleast 2 sailors with age >= 40, find the bid and average age of such sailors
-select b.bid, avg(s.age) as average_age
-from Sailors s, Boat b, reserves r
-where r.sid=s.sid and r.bid=b.bid and s.age>=40
-group by bid
-having 2<=count(distinct r.sid);
+SELECT b.bid, AVG(s.age) AS average_age
+FROM Sailors s, Boat b, reserves r
+WHERE r.sid = s.sid
+AND r.bid = b.bid
+AND s.age >= 40
+GROUP BY b.bid
+HAVING COUNT(DISTINCT r.sid) >= 5;
 
 -- Create a view that shows the names and colours of all the boats that have been reserved by a sailor with a specific rating.
 create view ReservedBoatsWithRatedSailor as
