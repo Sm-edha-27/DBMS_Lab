@@ -32,7 +32,7 @@ report_no INTEGER NOT NULL,
 damage_amount FLOAT NOT NULL,
 FOREIGN KEY (driver_id) REFERENCES person(driver_id) ON DELETE CASCADE,
 FOREIGN KEY (reg_no) REFERENCES car(reg_no) ON DELETE CASCADE,
-FOREIGN KEY (report_no) REFERENCES accident(report_no)
+FOREIGN KEY (report_no) REFERENCES accident(report_no) ON DELETE CASCADE
 );
 INSERT INTO person VALUES
 ("D111", "Driver_1", "Kuvempunagar, Mysuru"),
@@ -161,20 +161,13 @@ END;//
 DELIMITER ;
 --Testing:
 INSERT INTO accident VALUES
+(77777, '2021-06-15', 'Mysuru'),
 (88888, '2021-08-15', 'Bangalore');
 
--- 1st accident
-INSERT INTO participated VALUES
-('D333', 'KA-21-AC-5473', 65738, 10000);
-
--- 2nd accident
-INSERT INTO participated VALUES
-('D333', 'KA-21-AC-5473', 66666, 15000);
-
--- 3rd accident
+-- 3rd accident: should succeed
 INSERT INTO participated VALUES
 ('D333', 'KA-21-AC-5473', 77777, 20000);
 
--- 4th accident (should fail)
+-- 4th accident: should fail
 INSERT INTO participated VALUES
 ('D333', 'KA-21-AC-5473', 88888, 25000);
