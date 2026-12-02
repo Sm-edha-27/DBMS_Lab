@@ -135,12 +135,15 @@ WHERE NOT EXISTS (
 ---- For each department that has more than five employees, retrieve the department number and
 -- the number of its employees who are making more than Rs. 6,00,000.
 
-SELECT d.d_no,
-       SUM(CASE WHEN e.salary > 600000 THEN 1 ELSE 0 END) AS emp_count
-FROM Department d
-JOIN Employee e ON e.d_no = d.d_no
-GROUP BY d.d_no
-HAVING COUNT(e.ssn) > 5;
+SELECT d_no, COUNT(*) AS emp_count
+FROM Employee e
+WHERE salary > 600000
+AND (
+    SELECT COUNT(*)
+    FROM Employee e2
+    WHERE e2.d_no = e.d_no
+) > 5
+GROUP BY d_no;
 
 -- Create a view that shows name, dept name and location of all employees
 DROP VIEW IF EXISTS emp_details;
