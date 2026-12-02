@@ -188,18 +188,9 @@ DELIMITER ;
 INSERT INTO accident VALUES
 (77777, '2021-06-15', 'Mysuru'),
 (88888, '2021-08-15', 'Bangalore');
--- 1st accident
-INSERT INTO participated VALUES
-('D333', 'KA-21-AC-5473', 65738, 10000);
 
--- 2nd accident
-INSERT INTO participated VALUES
-('D333', 'KA-21-AC-5473', 66666, 15000);
-
--- 3rd accident
 INSERT INTO participated VALUES
 ('D333', 'KA-21-AC-5473', 77777, 20000);
 
--- 4th accident (should generate an error)
 INSERT INTO participated VALUES
 ('D333', 'KA-21-AC-5473', 88888, 25000);
