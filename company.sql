@@ -19,7 +19,7 @@ create table if not exists Department(
     dname varchar(100) not null,
     mgr_ssn varchar(35),
     mgr_start_date date,
-    foreign key (mgr_ssn) references Employee(ssn) on delete cascade
+    foreign key (mgr_ssn) references Employee(ssn) on delete set null
 );
 
 create table if not exists DLocation(
