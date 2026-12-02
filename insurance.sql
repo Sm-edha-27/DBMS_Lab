@@ -104,11 +104,11 @@ JOIN accident a ON p.report_no = a.report_no
 WHERE YEAR(a.accident_date) = 2021;
 --Find the number of accidents in which cars belonging to Smith were involved
 SELECT COUNT(DISTINCT a.report_no)
-FROM ACCIDENT a
+FROM accident a
 WHERE EXISTS
 (
     SELECT *
-    FROM PERSON p, OWNS o, PARTICIPATED pt
+    FROM person p, owns o, participated pt
     WHERE p.driver_id = o.driver_id
     AND o.reg_no = pt.reg_no
     AND p.driver_name = 'Smith'
