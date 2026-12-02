@@ -45,7 +45,7 @@ create table if not exists WorksOn(
 );
 
 INSERT INTO Employee VALUES
-("01NB235", "Chandan_Krishna","Siddartha Nagar, Mysuru", "Male", 1500000, "01NB235", 5),
+("01NB235", "Scott","Siddartha Nagar, Mysuru", "Male", 1500000, "01NB235", 5),
 ("01NB354", "Employee_2", "Lakshmipuram, Mysuru", "Female", 1200000,"01NB235", 2),
 ("02NB254", "Employee_3", "Pune, Maharashtra", "Male", 1000000,"01NB235", 4),
 ("03NB653", "Employee_4", "Hyderabad, Telangana", "Male", 2500000, "01NB354", 5),
@@ -81,16 +81,33 @@ INSERT INTO WorksOn VALUES
 
 -- Make a list of all project numbers for projects that involve an employee whose last name is
 -- ‘Scott’, either as a worker or as a manager of the department that controls the project.
+SELECT DISTINCT p.p_no
+FROM Project p
+JOIN WorksOn w ON p.p_no = w.p_no
+JOIN Employee e ON w.ssn = e.ssn
+WHERE e.name LIKE '%Scott'
 
-select p_no,p_name,name from Project p, Employee e where p.d_no=e.d_no and e.name like
-"%Krishna";
+UNION
+
+SELECT DISTINCT p.p_no
+FROM Project p
+JOIN Department d ON p.d_no = d.d_no
+JOIN Employee e ON d.mgr_ssn = e.ssn
+WHERE e.name LIKE '%Scott';
 
 -- Show the resulting salaries if every employee working on the ‘IoT’ project is given a 10
 -- percent raise.
 
-select w.ssn,name,salary as old_salary,salary*1.1 as new_salary from WorksOn w join
-Employee e
-where w.ssn=e.ssn and w.p_no=(select p_no from Project where p_name="IOT");
+SELECT w.ssn, e.name,
+       e.salary AS old_salary,
+       e.salary * 1.1 AS new_salary
+FROM WorksOn w
+JOIN Employee e ON w.ssn = e.ssn
+WHERE w.p_no = (
+    SELECT p_no
+    FROM Project
+    WHERE p_name = 'IOT'
+);
 
 -- Find the sum of the salaries of all employees of the ‘Accounts’ department, as well as the
 -- maximum salary, the minimum salary, and the average salary in this department.
@@ -99,22 +116,34 @@ select sum(salary) as sal_sum, max(salary) as sal_max,min(salary) as sal_min,avg
 sal_avg
 from Employee e join Department d on e.d_no=d.d_no where d.dname="Accounts";
 
--- Retrieve the name of each employee who works on all the projects controlled by department
--- number 1 (use NOT EXISTS operator).
+-- -- Retrieve the name of each employee who works on all the projects controlled by department number 5 (use NOT EXISTS).
 
-select Employee.ssn,name,d_no from Employee where not exists
-(select p_no from Project p where p.d_no=1 and p_no not in
-(select p_no from WorksOn w where w.ssn=Employee.ssn));
+SELECT e.name
+FROM Employee e
+WHERE NOT EXISTS (
+    SELECT p.p_no
+    FROM Project p
+    WHERE p.d_no = 5
+    AND NOT EXISTS (
+        SELECT w.p_no
+        FROM WorksOn w
+        WHERE w.ssn = e.ssn
+        AND w.p_no = p.p_no
+    )
+);
 
--- For each department that has more than one employees, retrieve the department number and
+---- For each department that has more than five employees, retrieve the department number and
 -- the number of its employees who are making more than Rs. 6,00,000.
 
-select d.d_no, count(*) from Department d join Employee e on e.d_no=d.d_no where
-salary>600000
-group by d.d_no having count(*) >1;
+SELECT d.d_no,
+       SUM(CASE WHEN e.salary > 600000 THEN 1 ELSE 0 END) AS emp_count
+FROM Department d
+JOIN Employee e ON e.d_no = d.d_no
+GROUP BY d.d_no
+HAVING COUNT(e.ssn) > 5;
 
 -- Create a view that shows name, dept name and location of all employees
-
+DROP VIEW IF EXISTS emp_details;
 create view emp_details as
 select name,dname,d_loc from Employee e join Department d on e.d_no=d.d_no join
 DLocation dl on

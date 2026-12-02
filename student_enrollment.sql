@@ -125,7 +125,7 @@ where s.regno=e.regno and e.course=c.course and c.cname="DBMS" and e.marks in (s
 max(marks) from Enroll e1, Course c1 where c1.cname="DBMS" and c1.course=e1.course);
 
 -- Create a view to display all the courses opted by a student along with marks obtained.
-
+DROP VIEW IF EXISTS CoursesOptedByStudent;
 create view CoursesOptedByStudent as
 select c.cname, e.marks from Course c, Enroll e
 where e.course=c.course and e.regno="01HF235";
