@@ -16,13 +16,14 @@ create table Course(
     dept varchar(100) not null
 );
 
-create table Enroll(
-    regno varchar(13),
-    course int,
-    sem int not null,
-    marks int not null,
-    foreign key(regno) references Student(regno) on delete cascade,
-    foreign key(course) references Course(course) on delete cascade
+CREATE TABLE Enroll(
+    regno VARCHAR(13),
+    course INT,
+    sem INT NOT NULL,
+    marks INT NOT NULL,
+    PRIMARY KEY(regno, course, sem),
+    FOREIGN KEY(regno) REFERENCES Student(regno) ON DELETE CASCADE,
+    FOREIGN KEY(course) REFERENCES Course(course) ON DELETE CASCADE
 );
 
 create table TextBook(
@@ -33,12 +34,13 @@ create table TextBook(
     primary key(bookIsbn)
 );
 
-create table BookAdoption(
-    course int not null,
-    sem int not null,
-    bookIsbn int not null,
-    foreign key(bookIsbn) references TextBook(bookIsbn) on delete cascade,
-    foreign key(course) references Course(course) on delete cascade
+CREATE TABLE BookAdoption(
+    course INT NOT NULL,
+    sem INT NOT NULL,
+    bookIsbn INT NOT NULL,
+    PRIMARY KEY(course, sem, bookIsbn),
+    FOREIGN KEY(bookIsbn) REFERENCES TextBook(bookIsbn) ON DELETE CASCADE,
+    FOREIGN KEY(course) REFERENCES Course(course) ON DELETE CASCADE
 );
 
 INSERT INTO Student VALUES
