@@ -163,31 +163,24 @@ CREATE TRIGGER PreventParticipation
 BEFORE INSERT ON participated
 FOR EACH ROW
 BEGIN
-    DECLARE new_year INT;
-    DECLARE accident_count INT;
-
-    -- Find the year of the new accident
-    SELECT YEAR(accident_date)
-    INTO new_year
-    FROM accident
-    WHERE report_no = NEW.report_no;
-
-    -- Count existing accidents for the driver in that year
-    SELECT COUNT(DISTINCT p.report_no)
-    INTO accident_count
-    FROM participated p
-    JOIN accident a
-        ON p.report_no = a.report_no
-    WHERE p.driver_id = NEW.driver_id
-    AND YEAR(a.accident_date) = new_year;
-
-    -- Prevent participation if already involved in 3 accidents
-    IF accident_count >= 3 THEN
+    IF 3 <=
+    (
+        SELECT COUNT(DISTINCT p.report_no)
+        FROM participated p, accident a
+        WHERE p.report_no = a.report_no
+        AND p.driver_id = NEW.driver_id
+        AND YEAR(a.accident_date) =
+        (
+            SELECT YEAR(accident_date)
+            FROM accident
+            WHERE report_no = NEW.report_no
+        )
+    )
+    THEN
         SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT =
         'Driver has already participated in 3 accidents in this year';
     END IF;
-
 END//
 
 DELIMITER ;
