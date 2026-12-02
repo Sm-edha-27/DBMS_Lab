@@ -102,7 +102,7 @@ WHERE warehouseno = 2;
 -- 2. List the Warehouse information from which customer Kumar
 --    was supplied his orders.
 
-SELECT w.warehouseno, w.city
+SELECT o.orderno, w.warehouseno, w.city
 FROM Warehouse w, Shipment s, `Order` o, Customer c
 WHERE w.warehouseno = s.warehouseno
 AND s.orderno = o.orderno
