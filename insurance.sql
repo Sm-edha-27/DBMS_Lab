@@ -103,11 +103,17 @@ JOIN participated p ON o.reg_no = p.reg_no
 JOIN accident a ON p.report_no = a.report_no
 WHERE YEAR(a.accident_date) = 2021;
 --Find the number of accidents in which cars belonging to Smith were involved
-SELECT COUNT(DISTINCT p.report_no)
-FROM person pe
-JOIN owns o ON pe.driver_id = o.driver_id
-JOIN participated p ON o.reg_no = p.reg_no
-WHERE pe.driver_name = 'Smith';
+SELECT COUNT(DISTINCT a.report_no)
+FROM ACCIDENT a
+WHERE EXISTS
+(
+    SELECT *
+    FROM PERSON p, OWNS o, PARTICIPATED pt
+    WHERE p.driver_id = o.driver_id
+    AND o.reg_no = pt.reg_no
+    AND p.driver_name = 'Smith'
+    AND a.report_no = pt.report_no
+);
 --Add a new accident to the database
 INSERT INTO accident VALUES
 (45562, '2024-04-05', 'Mandya');
